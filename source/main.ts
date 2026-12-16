@@ -4,15 +4,33 @@ import { getConfigManager } from './utcp/config-manager';
 
 let utcpServer: UtcpServerManager | null = null;
 
+// A dockable panel opened as a floating window stays registered after the
+// window is closed. The next Editor.Panel.open() only focuses that dead
+// window, so the panel cannot be opened a second time.
+async function openPanelByName(name: string) {
+    try {
+        if (await Editor.Panel.has(name)) {
+            await Editor.Panel.close(name);
+        }
+    } catch (err) {
+        console.warn(`[${packageJSON.name}] Failed to reset panel ${name}:`, err);
+    }
+
+    const opened = await Editor.Panel.open(name);
+    if (!opened) {
+        console.error(`[${packageJSON.name}] Failed to open panel ${name}`);
+    }
+}
+
 
 export const methods: { [key: string]: (...any: any) => any } = {
 
-    openPanel() {
-        Editor.Panel.open(packageJSON.name + '.configuration');
+    async openPanel() {
+        await openPanelByName(packageJSON.name + '.configuration');
     },
 
-    openPreviewPanel() {
-        Editor.Panel.open(packageJSON.name + '.preview');
+    async openPreviewPanel() {
+        await openPanelByName(packageJSON.name + '.preview');
     },
 
 
@@ -61,7 +79,7 @@ export async function load() {
     }
 
     if (!wasConfiguredPort) {
-        Editor.Panel.open(packageJSON.name);
+        Editor.Panel.open(packageJSON.name + '.configuration');
     }
 }
 

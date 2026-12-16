@@ -33,7 +33,12 @@
   "panels": {
     "configuration": {
       "title": "Configuration",
-      "type": "dockable",
+      "type": "simple",
+      "flags": {
+        "resizable": true,
+        "save": false,
+        "alwaysOnTop": false
+      },
       "main": "dist/panels/configuration",
       "size": {
         "min-width": 400,
